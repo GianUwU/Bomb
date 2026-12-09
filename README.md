@@ -1,6 +1,6 @@
 # Bomb Party 💣
 
-![Bomb Party Preview](./bomb_preview.jpg)
+![Bomb Party Preview](./bomb_ui_preview.jpg)
 
 A fast-paced, real-time multiplayer word party game inspired by JKLM BombParty — playable in **English** and **German** right in the browser with no account required.
 
