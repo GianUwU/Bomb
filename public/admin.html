@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bomb Party — Admin</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="admin-header">
+    <div class="header-left">
+      <div class="brand">
+        <div class="brand-text">
+          <h1>Bomb Party Admin</h1>
+          <span class="brand-subtitle">Live rooms, dictionary &amp; syllables</span>
+        </div>
+      </div>
+      <div class="lang-switch">
+        <button class="btn-lang active" data-lang="en">🇬🇧 English</button>
+        <button class="btn-lang" data-lang="de">🇩🇪 German</button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="auto-refresh-box">
+        <label class="toggle-control">
+          <input type="checkbox" id="toggle-autorefresh" checked>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="refresh-label">Auto-refresh (10s)</span>
+      </div>
+
+      <button id="btn-manual-refresh" class="btn-action" title="Refresh stats now">
+        Refresh
+      </button>
+
+      <button id="btn-admin-solo-play" class="btn-action btn-action-solo" title="Launch Solo Training">
+        Solo Training
+      </button>
+
+      <div class="admin-badge">
+        <span id="admin-user-name">admin</span>
+        <span class="badge-role">Admin</span>
+      </div>
+
+      <a href="/auth/logout" class="btn-action" style="text-decoration: none;" title="Sign out">
+        Sign out
+      </a>
+
+      <a href="/" class="btn-back">
+        Back to game
+      </a>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <!-- LIVE OPERATIONS DASHBOARD (#16) -->
+    <section class="table-section live-ops-section" id="live-ops-section">
+      <div class="live-ops-header">
+        <div class="table-title-group">
+          <h2>Live rooms</h2>
+          <span class="table-desc">Online players, active rooms, games per hour, and moderation</span>
+        </div>
+        <div class="live-ops-right">
+          <button id="btn-open-add-bot" class="btn-add-bot" type="button" title="Add a bot player to a lobby">
+            + Add Bot
+          </button>
+          <div class="live-kpi-row">
+          <div class="live-pill">
+            <span class="live-pill-label">Online</span>
+            <strong class="live-pill-val color-green" id="live-players-online">-</strong>
+            <span class="live-pill-sub" id="live-players-in-rooms">- in rooms</span>
+          </div>
+          <div class="live-pill">
+            <span class="live-pill-label">Rooms</span>
+            <strong class="live-pill-val" id="live-active-rooms">-</strong>
+            <span class="live-pill-sub" id="live-active-games">- in game</span>
+          </div>
+          <div class="live-pill">
+            <span class="live-pill-label">Games / hr</span>
+            <strong class="live-pill-val color-gold" id="live-games-hour">-</strong>
+            <span class="live-pill-sub" id="live-games-total">- since boot</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Status</th>
+              <th>Lang / Diff</th>
+              <th>Players</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="live-rooms-body">
+            <tr><td colspan="5" class="table-loading">Loading live rooms...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SUMMARY KPI ROW -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-content">
+          <span class="kpi-title">Active Syllables</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-total-syllables">-</span>
+          </div>
+          <span class="kpi-sub" id="kpi-played-syllables">- prompted in games</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-content">
+          <span class="kpi-title">Total Rounds</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-total-rounds">-</span>
+          </div>
+          <span class="kpi-sub" id="kpi-round-stats">- passed • - failed (-% fail)</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-gaining">
+        <div class="kpi-content">
+          <span class="kpi-title">Getting Harder</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-gaining-count">-</span>
+          </div>
+          <span class="kpi-sub">Higher fail rate than baseline</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-losing">
+        <div class="kpi-content">
+          <span class="kpi-title">Getting Easier</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-losing-count">-</span>
+          </div>
+          <span class="kpi-sub">Solved faster than baseline</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL CHARTS SECTION -->
+    <section class="charts-grid">
+      <!-- TOP GAINERS CHART CARD -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <h3>Top Difficulty Gainers</h3>
+            <span class="chart-desc">Strings players fail most often</span>
+          </div>
+        </div>
+        <div class="chart-body" id="top-gainers-container">
+          <div class="chart-empty-state">No played strings have shifted difficulty yet.</div>
+        </div>
+      </div>
+
+      <!-- TOP FALLERS CHART CARD -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <h3>Top Difficulty Fallers</h3>
+            <span class="chart-desc">Strings players solve easily</span>
+          </div>
+        </div>
+        <div class="chart-body" id="top-losing-container">
+          <div class="chart-empty-state">No played strings have shifted difficulty yet.</div>
+        </div>
+      </div>
+
+      <!-- LIVE RECENT PROMPTS STREAM -->
+      <div class="chart-card chart-card-feed">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <h3>Recent Activity</h3>
+            <span class="chart-desc">Latest prompt outcomes</span>
+          </div>
+        </div>
+        <div class="activity-feed" id="activity-feed-container">
+          <div class="chart-empty-state">Waiting for game rounds...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNKNOWN SUBMITTED WORDS (dictionary review) -->
+    <section class="table-section" id="unknown-words-section">
+      <div class="table-header">
+        <div class="table-title-group">
+          <h2>Unrecognized Words <span class="uw-lang-pill" id="uw-lang-pill">🇬🇧 English</span></h2>
+          <span class="table-desc" id="uw-desc">Most submitted words missing from the dictionary.</span>
+        </div>
+        <div class="table-controls">
+          <div class="search-box">
+            <input type="text" id="uw-search" placeholder="Filter words..." autocomplete="off">
+          </div>
+          <span class="filter-label" id="uw-totals">-</span>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Word</th>
+              <th>Submitted</th>
+              <th>Players</th>
+              <th>Prompts</th>
+              <th>Last Seen</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="uw-table-body">
+            <tr><td colspan="6" class="table-loading">Loading submitted words...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SYLLABLE DIRECTORY -->
+    <section class="table-section">
+      <div class="table-header">
+        <div class="table-title-group">
+          <h2>Syllable Directory & Progression Table</h2>
+          <span class="table-desc">Explore, filter, and inspect dynamic difficulty shifts across all syllables</span>
+        </div>
+
+        <div class="table-controls">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="input-search" placeholder="Search string (e.g. pro, fuc, sch)..." autocomplete="off">
+          </div>
+
+          <div class="filter-group">
+            <button class="btn-filter active" data-filter="all">All</button>
+            <button class="btn-filter" data-filter="played">Played Only</button>
+            <button class="btn-filter" data-filter="gaining">📈 Gaining</button>
+            <button class="btn-filter" data-filter="losing">📉 Losing</button>
+          </div>
+
+          <div class="length-filter-group">
+            <span class="filter-label">Length:</span>
+            <select id="select-len" class="select-styled">
+              <option value="">Any (2-5)</option>
+              <option value="2">2 letters</option>
+              <option value="3">3 letters</option>
+              <option value="4">4 letters</option>
+              <option value="5">5 letters</option>
+            </select>
+          </div>
+
+          <div class="sort-group">
+            <span class="filter-label">Sort:</span>
+            <select id="select-sort" class="select-styled">
+              <option value="delta_desc">Highest Difficulty Gain (Δ 📈)</option>
+              <option value="delta_asc">Highest Difficulty Loss (Δ 📉)</option>
+              <option value="played_desc">Most Played</option>
+              <option value="fail_desc">Highest Fail Rate</option>
+              <option value="rating_desc">Highest Rating</option>
+              <option value="rating_asc">Lowest Rating</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>String</th>
+              <th>Len</th>
+              <th>Words</th>
+              <th>Base Diff</th>
+              <th>Current Rating</th>
+              <th>Difficulty Shift (Δ)</th>
+              <th>Pass / Fail</th>
+              <th>Fail %</th>
+              <th>Trend Sparkline</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr>
+              <td colspan="10" class="table-loading">Loading syllables...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <div class="table-info" id="table-page-info">Showing 0-0 of 0</div>
+        <div class="pagination-controls" id="pagination-controls">
+          <button id="btn-prev-page" class="btn-page" disabled>◀ Previous</button>
+          <span id="current-page-display" class="page-current">Page 1</span>
+          <button id="btn-next-page" class="btn-page">Next ▶</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAIL & SIMULATION MODAL -->
+  <div id="detail-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">🔎</span>
+          <div>
+            <h2 id="modal-syllable-text" class="modal-title">STR</h2>
+            <span id="modal-syllable-meta" class="modal-subtitle">3 letters • 2,431 dictionary words</span>
+          </div>
+        </div>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- SCORE COMPARISON HERO -->
+        <div class="score-comparison-hero">
+          <div class="score-box">
+            <span class="score-box-label">Base Difficulty</span>
+            <span class="score-box-val" id="modal-base-diff">4.5</span>
+            <span class="score-box-sub">From dictionary</span>
+          </div>
+
+          <div class="score-arrow-box">
+            <span class="score-arrow">➔</span>
+            <span id="modal-delta-badge" class="delta-pill delta-pos">+0.6 📈</span>
+          </div>
+
+          <div class="score-box highlight">
+            <span class="score-box-label">Dynamic Rating</span>
+            <span class="score-box-val" id="modal-current-rating">5.1</span>
+            <span class="score-box-sub">Adjusted live</span>
+          </div>
+        </div>
+
+        <!-- STATS BAR -->
+        <div class="modal-stats-row">
+          <div class="modal-stat-item">
+            <span class="stat-num" id="modal-prompted">0</span>
+            <span class="stat-label">Prompted</span>
+          </div>
+          <div class="modal-stat-item">
+            <span class="stat-num color-green" id="modal-passed">0</span>
+            <span class="stat-label">Passed</span>
+          </div>
+          <div class="modal-stat-item">
+            <span class="stat-num color-red" id="modal-failed">0</span>
+            <span class="stat-label">Failed</span>
+          </div>
+          <div class="modal-stat-item">
+            <span class="stat-num" id="modal-failrate">0%</span>
+            <span class="stat-label">Fail Rate</span>
+          </div>
+        </div>
+
+        <!-- PROGRESSION TIMELINE CHART -->
+        <div class="modal-chart-section">
+          <div class="section-subhead">
+            <h4>Rating Progression Over Time</h4>
+            <span class="subhead-hint">Historical score changes per round</span>
+          </div>
+          <div id="modal-progression-chart" class="progression-chart-box">
+            <div class="chart-empty-state">No history recorded yet.</div>
+          </div>
+        </div>
+
+        <!-- SAMPLE WORDS PILLS -->
+        <div class="modal-words-section">
+          <div class="section-subhead">
+            <h4>Valid Dictionary Words</h4>
+            <span class="subhead-hint">Words containing this string</span>
+          </div>
+          <div id="modal-sample-words" class="sample-words-list">
+            <!-- Sample word tags -->
+          </div>
+        </div>
+
+        <!-- SIMULATOR & RESET ACTIONS -->
+        <div class="modal-actions-box">
+          <div class="sim-section">
+            <span class="sim-title">🛠️ Admin Simulator (Test Difficulty Drift):</span>
+            <div class="sim-btn-row">
+              <button id="btn-sim-pass" class="btn-sim btn-sim-pass">
+                ✅ Simulate Pass (Words found)
+              </button>
+              <button id="btn-sim-fail" class="btn-sim btn-sim-fail">
+                💥 Simulate Fail (Bomb Exploded)
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-reset-rating" class="btn-danger-outline">
+            ↺ Reset to Base Difficulty
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD BOT MODAL -->
+  <div id="add-bot-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Add Bot to Lobby</h2>
+          <span class="modal-subtitle">Joins naturally, queues after a short pause, and types like a player</span>
+        </div>
+        <button id="btn-close-add-bot" class="btn-close" type="button">&times;</button>
+      </div>
+
+      <form id="add-bot-form" class="admin-modal-form">
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="bot-room-select">Target Lobby</label>
+          <select id="bot-room-select" class="select-styled admin-input-full" required></select>
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="bot-name-input">Nickname</label>
+          <div class="admin-input-row">
+            <input type="text" id="bot-name-input" class="admin-text-input" maxlength="20" placeholder="Leave blank for random name" autocomplete="off">
+            <button type="button" id="btn-random-bot-name" class="btn-action">Random</button>
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <div class="admin-label-between">
+            <label class="admin-form-label" for="bot-difficulty-input">Difficulty / Skill</label>
+            <span id="bot-difficulty-display" class="admin-range-badge">4 — Casual</span>
+          </div>
+          <input type="range" id="bot-difficulty-input" class="admin-range-input" min="1" max="10" step="1" value="4">
+          <div class="admin-range-scale">
+            <span>1 (Beginner)</span>
+            <span>5 (Average)</span>
+            <span>10 (Sweaty)</span>
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <div class="admin-label-between">
+            <span class="admin-form-label">Avatar</span>
+            <button type="button" id="btn-random-bot-avatar" class="btn-action btn-action-xs">Randomize</button>
+          </div>
+          <div class="bot-avatar-builder">
+            <div id="bot-avatar-preview" class="bot-avatar-preview"></div>
+            <div class="bot-avatar-controls">
+              <div class="bot-avatar-select-row">
+                <label class="admin-sub-label" for="bot-avatar-shape">Shape</label>
+                <select id="bot-avatar-shape" class="select-styled"></select>
+              </div>
+              <div class="bot-avatar-select-row">
+                <label class="admin-sub-label" for="bot-avatar-face">Face</label>
+                <select id="bot-avatar-face" class="select-styled"></select>
+              </div>
+              <div class="bot-avatar-select-row">
+                <span class="admin-sub-label">Color</span>
+                <div id="bot-avatar-colors" class="bot-color-swatches"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="add-bot-error" class="admin-form-error" style="display: none;"></div>
+
+        <div class="admin-modal-footer">
+          <button type="button" id="btn-cancel-add-bot" class="btn-action">Cancel</button>
+          <button type="submit" id="btn-submit-add-bot" class="btn-add-bot">Add Bot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN ROOM SETTINGS MODAL -->
+  <div id="admin-room-settings-modal" class="modal-overlay">
+    <div class="modal-card modal-card-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="ars-modal-title" class="modal-title">Room Settings</h2>
+          <span class="modal-subtitle">Changes apply immediately without being host or in the lobby</span>
+        </div>
+        <button id="btn-close-ars" class="btn-close" type="button">&times;</button>
+      </div>
+
+      <form id="ars-form" class="admin-modal-form">
+        <div class="ars-row" id="ars-public-row">
+          <div class="ars-info">
+            <span class="ars-title">Public Lobby</span>
+            <span class="ars-desc">List this room in the public lobbies directory</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-public">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Starting Lives</span>
+            <span class="ars-desc">Hearts each player starts with</span>
+          </div>
+          <select id="ars-lives" class="select-styled">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Turn Timer</span>
+            <span class="ars-desc">Initial seconds to guess</span>
+          </div>
+          <select id="ars-turn-time" class="select-styled">
+            <option value="5">5s (Hyper)</option>
+            <option value="6">6s (Fast)</option>
+            <option value="8">8s</option>
+            <option value="10">10s</option>
+            <option value="12">12s</option>
+            <option value="15">15s (Normal)</option>
+            <option value="20">20s</option>
+            <option value="25">25s</option>
+            <option value="30">30s (Relaxed)</option>
+            <option value="35">35s</option>
+            <option value="40">40s (Max Casual)</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Time Decay Pressure</span>
+            <span class="ars-desc">How fast time speeds up per turn</span>
+          </div>
+          <select id="ars-decay-rate" class="select-styled">
+            <option value="0">0% (None)</option>
+            <option value="2">2% (Mild)</option>
+            <option value="3">3% (Normal)</option>
+            <option value="5">5% (High)</option>
+            <option value="8">8% (Insane)</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Wrong Guess Penalty</span>
+            <span class="ars-desc">-1.0s deduction on invalid words</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-penalty">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Allow Repeated Words</span>
+            <span class="ars-desc">Allow repeating words in the same match</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-repeats">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Language</span>
+            <span class="ars-desc">Dictionary &amp; syllable rules</span>
+          </div>
+          <select id="ars-language" class="select-styled">
+            <option value="en">English</option>
+            <option value="de">German</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Allow Place Names</span>
+            <span class="ars-desc">Countries, world cities, regions</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-places">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Allow People Names</span>
+            <span class="ars-desc">Common first names count as words</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-names">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Automatic Difficulty</span>
+            <span class="ars-desc">Match difficulty to average skill of queued players</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-auto-diff">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="ars-row" id="ars-diff-row">
+          <div class="ars-info">
+            <span class="ars-title">Target Difficulty</span>
+            <span class="ars-desc">Dynamic syllable difficulty score (1–10)</span>
+          </div>
+          <div class="ars-range-wrap">
+            <input type="range" id="ars-target-diff" class="admin-range-input" min="1" max="10" step="1" value="3">
+            <span id="ars-target-diff-val" class="admin-range-badge">3</span>
+          </div>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Max String Length</span>
+            <span class="ars-desc">Length of prompt string (2 or 3 chars)</span>
+          </div>
+          <select id="ars-max-len" class="select-styled">
+            <option value="2">2 chars</option>
+            <option value="3">3 chars (Max)</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">String Passes on Fail</span>
+            <span class="ars-desc">Times a string passes to next player after explosion</span>
+          </div>
+          <select id="ars-max-passes" class="select-styled">
+            <option value="0">0 (Never pass)</option>
+            <option value="1">1 pass</option>
+            <option value="2">2 passes</option>
+            <option value="3">3 passes</option>
+            <option value="5">5 passes</option>
+            <option value="-1">Unlimited</option>
+          </select>
+        </div>
+
+        <div class="ars-row">
+          <div class="ars-info">
+            <span class="ars-title">Spectator Chat</span>
+            <span class="ars-desc">Allow waiting players to chat mid-game</span>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="ars-spec-chat">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div id="ars-error" class="admin-form-error" style="display: none;"></div>
+
+        <div class="admin-modal-footer">
+          <button type="button" id="btn-cancel-ars" class="btn-action">Cancel</button>
+          <button type="submit" id="btn-save-ars" class="btn-add-bot">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/avatar.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

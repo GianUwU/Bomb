@@ -1,0 +1,49 @@
+services:
+  bomb:
+    image: registry.gian.ink/bomb:latest
+    container_name: bomb
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - TZ=Europe/Zurich
+      - ADMIN_USERS=${ADMIN_USERS:-admin,akadmin}
+      - AUTHENTIK_API_URL=${AUTHENTIK_API_URL:-}
+      - AUTHENTIK_API_TOKEN=${AUTHENTIK_API_TOKEN:-}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=frontend
+
+      # 1. Main public game router (accessible without account)
+      - traefik.http.routers.bomb.rule=Host(`bomb.gian.ink`)
+      - traefik.http.routers.bomb.entrypoints=websecure
+      - traefik.http.routers.bomb.tls=true
+      - traefik.http.routers.bomb.tls.certresolver=cloudflare
+      - traefik.http.routers.bomb.service=bomb
+      - traefik.http.services.bomb.loadbalancer.server.port=3000
+
+      # 2. Admin router protected by Authentik SSO
+      - traefik.http.routers.bomb-admin.rule=Host(`bomb.gian.ink`) && (PathPrefix(`/admin`) || PathPrefix(`/api/admin`) || PathPrefix(`/outpost.goauthentik.io`))
+      - traefik.http.routers.bomb-admin.entrypoints=websecure
+      - traefik.http.routers.bomb-admin.tls=true
+      - traefik.http.routers.bomb-admin.tls.certresolver=cloudflare
+      - traefik.http.routers.bomb-admin.middlewares=authentik@docker
+      - traefik.http.routers.bomb-admin.priority=100
+      - traefik.http.routers.bomb-admin.service=bomb
+
+      # 3. Authentik login router for player SSO
+      - traefik.http.routers.bomb-auth.rule=Host(`bomb.gian.ink`) && PathPrefix(`/auth/login`)
+      - traefik.http.routers.bomb-auth.entrypoints=websecure
+      - traefik.http.routers.bomb-auth.tls=true
+      - traefik.http.routers.bomb-auth.tls.certresolver=cloudflare
+      - traefik.http.routers.bomb-auth.middlewares=authentik@docker
+      - traefik.http.routers.bomb-auth.priority=110
+      - traefik.http.routers.bomb-auth.service=bomb
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true

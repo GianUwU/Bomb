@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="bombGrad" cx="38%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#4a4d52"/>
+      <stop offset="45%" stop-color="#1e2024"/>
+      <stop offset="100%" stop-color="#0a0a0c"/>
+    </radialGradient>
+    <radialGradient id="sparkGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fef08a"/>
+      <stop offset="80%" stop-color="#ff4757"/>
+      <stop offset="100%" stop-color="#ff4757" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fuse -->
+  <path d="M 52 30 Q 64 16 75 14" fill="none" stroke="#ca8a04" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Spark -->
+  <circle cx="76" cy="13" r="10" fill="url(#sparkGrad)"/>
+  <path d="M 76 6 L 76 20 M 69 13 L 83 13 M 71 8 L 81 18 M 71 18 L 81 8" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Bomb Cap -->
+  <rect x="44" y="24" width="16" height="8" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- Bomb Body -->
+  <circle cx="50" cy="58" r="34" fill="url(#bombGrad)" stroke="#0a0a0c" stroke-width="2"/>
+
+  <!-- Glossy Specular Highlight -->
+  <ellipse cx="40" cy="44" rx="10" ry="5.5" transform="rotate(-30 40 44)" fill="#ffffff" opacity="0.35"/>
+</svg>

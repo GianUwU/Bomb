@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Runtime user & analytics state (never commit personal data or sessions)
+data/sessions.json
+data/unknown_words.json
+data/custom_words.json
+data/ignored_words.json
+data/word_submissions.jsonl
+data/player_skills.json
+data/*.tmp
+data/backups/
+backups/
+
+*.log
+.DS_Store

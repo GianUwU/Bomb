@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+
+  <!-- Primary Meta Tags -->
+  <title>Bomb Party</title>
+  <meta name="title" content="Bomb Party">
+  <meta name="description" content="Multiplayer word game in English and German. Find a word containing the letters before the bomb explodes.">
+  <meta name="theme-color" content="#ff4757">
+  <meta name="msapplication-TileColor" content="#ff4757">
+
+  <!-- Open Graph / WhatsApp / Discord (text-only, no preview banner image) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bomb.gian.ink/">
+  <meta property="og:site_name" content="Bomb Party">
+  <meta property="og:title" content="Bomb Party">
+  <meta property="og:description" content="Multiplayer word game in English and German. Find a word containing the letters before the bomb explodes.">
+
+  <!-- Twitter / Discord Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:url" content="https://bomb.gian.ink/">
+  <meta name="twitter:title" content="Bomb Party">
+  <meta name="twitter:description" content="Multiplayer word game in English and German. Find a word containing the letters before the bomb explodes.">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💣</text></svg>">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app-container">
+    <!-- TOP NAVIGATION -->
+    <header class="top-nav">
+      <div class="nav-brand" id="nav-brand">
+        <span class="nav-logo-icon">💣</span>
+        <span class="nav-title" data-i18n="nav_title">BOMB PARTY</span>
+      </div>
+
+      <div class="nav-room-badge" id="nav-room-badge" style="display: none;" data-i18n-title="nav_room_badge_title" title="Click to copy or share room link">
+        <span id="nav-room-private" class="nav-icon-inline" style="display: none;" data-i18n-title="nav_private_title" title="Private room">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span id="nav-room-code">----</span>
+        <span id="nav-room-lang" title="Language">🇬🇧</span>
+        <span class="copy-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+      </div>
+
+      <div class="nav-actions">
+        <a id="nav-btn-admin" href="/admin" class="btn-icon" style="display: none; text-decoration: none;" data-i18n-title="nav_admin_title" title="Admin console">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        </a>
+        <button id="btn-share-room" class="btn-icon" style="display: none;" data-i18n-title="nav_share_title" title="Invite friends">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+        <button id="btn-toggle-roster" class="btn-icon btn-icon-roster" style="display: none;" data-i18n-title="nav_roster_title" title="Room players">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="roster-badge" class="roster-badge">0</span>
+        </button>
+        <button id="btn-ui-lang" class="btn-icon btn-ui-lang" data-i18n-title="nav_lang_title" title="Language: English (click to switch to German)">🇬🇧</button>
+        <button id="btn-toggle-audio" class="btn-icon" data-i18n-title="nav_audio_title" title="Toggle sound"></button>
+        <button id="btn-open-settings" class="btn-icon" style="display: none;" title="Room settings"></button>
+        <button id="btn-toggle-chat" class="btn-icon" style="display: none; position: relative;" data-i18n-title="nav_chat_title" title="Room chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span id="chat-unread-badge" style="display:none; position:absolute; top:-2px; right:-2px; width:10px; height:10px; background:var(--accent-red); border-radius:50%;"></span>
+        </button>
+        <button id="btn-leave-room" class="btn-icon" style="display: none;" data-i18n-title="nav_leave_title" title="Leave room">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+        <button id="btn-nav-more" class="btn-icon" style="display: none;" data-i18n-title="nav_more_title" title="More">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="nav-more-dropdown" class="nav-more-dropdown" style="display: none;">
+        <button type="button" id="menu-item-share" class="dropdown-item"><span data-i18n="menu_share">Invite friends</span></button>
+        <button type="button" id="menu-item-settings" class="dropdown-item" style="display: none;">Room settings</button>
+        <button type="button" id="menu-item-audio" class="dropdown-item">Sound: On</button>
+        <a id="menu-item-admin" href="/admin" class="dropdown-item" style="display: none;"><span data-i18n="menu_admin">Admin</span></a>
+        <div class="dropdown-divider"></div>
+        <button type="button" id="menu-item-leave" class="dropdown-item text-danger"><span data-i18n="menu_leave">Leave room</span></button>
+      </div>
+    </header>
+
+    <!-- FEEDBACK TOAST -->
+    <div id="feedback-toast" class="feedback-toast"></div>
+
+    <!-- CONFETTI CANVAS -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 1. HOME / LOBBY BROWSER VIEW -->
+    <main id="home-view" class="view active">
+      <div class="home-grid">
+        <!-- Player Identity & Character Card -->
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="card_character">Character</span>
+          </div>
+          <div class="profile-preview-box">
+            <div class="avatar-preview-wrapper" id="home-avatar-preview" data-i18n-title="avatar_click_hint" title="Customize avatar">
+              <!-- Rendered via JS -->
+              <span class="avatar-edit-badge" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </span>
+            </div>
+            <div class="profile-inputs">
+              <label class="form-label" for="home-username-input" data-i18n="label_nickname">Nickname</label>
+              <input type="text" id="home-username-input" class="input-text" maxlength="20" data-i18n-placeholder="placeholder_nickname" placeholder="Your name...">
+              <div id="auth-status-pill" class="auth-status-pill unauthenticated">
+                <span data-i18n="auth_guest">Guest</span> • <a href="/auth/login" class="auth-sso-link" data-i18n="auth_login_sso">Sign in with SSO</a>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="DOM.avatarModal.classList.add('open')" data-i18n="btn_customize_char">
+            Customize character
+          </button>
+        </div>
+
+        <!-- Create & Join Room Card -->
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="card_play">Play</span>
+          </div>
+          <div id="solo-training-container" style="display: none; width: 100%;">
+            <div style="display: flex; gap: 8px; width: 100%;">
+              <select id="select-solo-lang" class="input-text" style="width: 96px; font-weight: 700; cursor: pointer;" data-i18n-title="solo_lang_title" title="Training language">
+                <option value="en" selected>🇬🇧 EN</option>
+                <option value="de">🇩🇪 DE</option>
+              </select>
+              <button id="btn-solo-training" class="btn-solo" style="flex: 1;">
+                <span data-i18n="btn_solo_training">Solo training</span>
+              </button>
+            </div>
+          </div>
+          <div class="create-room-row">
+            <button id="btn-create-room" class="btn-primary" style="flex: 1;">
+              <span data-i18n="btn_create_room">Create room</span>
+            </button>
+            <button type="button" id="create-room-visibility" class="vis-toggle is-public" role="switch" aria-checked="true">
+              <span class="vis-toggle-track">
+                <span class="vis-toggle-thumb"></span>
+              </span>
+              <span class="vis-toggle-label" id="vis-toggle-label" data-i18n="vis_public">Public</span>
+            </button>
+          </div>
+          <div class="home-divider">
+            <hr>
+            <span data-i18n="or_join_by_code">or join with code</span>
+            <hr>
+          </div>
+          <div class="join-code-row">
+            <input type="text" id="input-join-code" class="input-text input-code" maxlength="4" data-i18n-placeholder="placeholder_code" placeholder="CODE">
+            <button id="btn-join-code" class="btn-secondary" style="flex:1;" data-i18n="btn_join_room">
+              Join
+            </button>
+          </div>
+        </div>
+
+        <!-- Public Lobbies Directory -->
+        <div class="card lobbies-card">
+          <div class="lobbies-header">
+            <div class="card-title">
+              <span data-i18n="card_public_lobbies">Public lobbies</span>
+            </div>
+            <button id="btn-refresh-rooms" class="btn-icon" data-i18n-title="btn_refresh_lobbies_title" title="Refresh">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <div id="public-rooms-list" class="rooms-list">
+            <div class="empty-lobbies" data-i18n="loading_lobbies">Loading lobbies...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 2. GAME ROOM / ARENA VIEW -->
+    <main id="room-view" class="view">
+      <div class="arena-wrapper">
+        <div class="arena-circle" id="arena-circle">
+          <!-- Central Bomb with Timer Ring Chart and Direction Arrow -->
+          <div class="bomb-container" id="bomb-container">
+            <!-- SVG Ring Chart around the bomb (spacious viewBox so glow never clips) -->
+            <svg class="bomb-timer-ring-svg" viewBox="0 0 260 260">
+              <circle class="bomb-ring-bg" cx="130" cy="130" r="95"></circle>
+              <circle class="bomb-ring-progress" id="bomb-ring-progress" cx="130" cy="130" r="95"></circle>
+            </svg>
+
+            <!-- Direction Pointer Arrow pointing directly at active player in circle -->
+            <div class="bomb-arrow-wrapper" id="bomb-arrow-wrapper" style="display: none;">
+              <div class="bomb-arrow-pointer">
+                <svg viewBox="0 0 32 40" class="arrow-svg" preserveAspectRatio="xMidYMid meet">
+                  <path d="M16,2 L2,26 L11,26 L11,40 L21,40 L21,26 L30,26 Z" fill="url(#arrow-grad)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                  <defs>
+                    <linearGradient id="arrow-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#ff9f43"/>
+                      <stop offset="100%" stop-color="#ff3838"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Bomb Cap & Fuse String (curved rope cord, static without lit flame animation) -->
+            <div class="bomb-fuse"></div>
+            <div class="bomb-cap"></div>
+            <div class="bomb-sphere" id="bomb-sphere">
+              <div class="bomb-prompt" id="bomb-prompt">💣</div>
+            </div>
+
+            <!-- Heat / Speed Multiplier Badge at bottom right of the bomb -->
+            <div class="bomb-heat-badge" id="bomb-heat-badge" style="display: none;">1.0x</div>
+          </div>
+
+          <!-- Circular Players Slots Container -->
+          <div id="players-container"></div>
+
+          <!-- Floating Spectator Emoji Reactions Layer -->
+          <div id="reactions-layer" class="reactions-layer"></div>
+        </div>
+
+        <!-- Prominent In-Arena Word Input & Queue Controls Area -->
+        <div class="arena-center-controls">
+          <!-- Turn Status Hint Pill -->
+          <div id="turn-status-hint" class="turn-status-hint" style="display: none;">
+            Waiting for next turn...
+          </div>
+
+          <!-- Spectator / Eliminated Floating Reactions Bar -->
+          <div id="spectator-reactions-bar" class="spectator-reactions-bar" style="display: none;" aria-label="Send reaction">
+            <button type="button" class="btn-reaction" data-emoji="🔥" title="Fire">🔥</button>
+            <button type="button" class="btn-reaction" data-emoji="👏" title="Clap">👏</button>
+            <button type="button" class="btn-reaction" data-emoji="💀" title="Skull">💀</button>
+            <button type="button" class="btn-reaction" data-emoji="😱" title="Shocked">😱</button>
+            <button type="button" class="btn-reaction" data-emoji="😂" title="Laugh">😂</button>
+            <button type="button" class="btn-reaction" data-emoji="💣" title="Bomb">💣</button>
+            <button type="button" class="btn-reaction" data-emoji="❤️" title="Heart">❤️</button>
+            <button type="button" class="btn-reaction" data-emoji="🎉" title="Party">🎉</button>
+          </div>
+
+          <!-- Waiting / Queue Controls -->
+          <div id="queue-control-bar" class="queue-control-bar">
+            <!-- Lobby Queue Summary -->
+            <div id="lobby-roster-summary" class="lobby-roster-summary">
+              <div class="lobby-roster-summary-title">
+                <span data-i18n="lobby_players_title">Lobby</span>
+                <span id="lobby-queue-count" class="lobby-queue-count">0/0 ready</span>
+              </div>
+            </div>
+
+            <div class="queue-action-row">
+              <button id="btn-queue" class="btn-queue" data-i18n="btn_queue">
+                Join next round
+              </button>
+              <button id="btn-lobby-share" class="btn-lobby-share" type="button" data-i18n="btn_lobby_share" data-i18n-title="btn_lobby_share_title" title="Invite friends">
+                Invite
+              </button>
+            </div>
+            <div id="countdown-banner" class="countdown-banner" style="display: none;">
+              <span data-i18n="countdown_starts_in">Starting in</span>
+              <strong id="countdown-sec">15</strong>s
+            </div>
+          </div>
+
+          <!-- Active In-Game Input Form (Prominent typing area) -->
+          <form id="word-form" class="word-input-form" style="display: none;" autocomplete="off">
+            <div class="word-input-wrapper">
+              <input
+                type="text"
+                id="word-input"
+                class="word-input-field"
+                data-i18n-placeholder="word_placeholder_default"
+                placeholder="Type a word..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              >
+              <button type="submit" id="btn-submit-word" class="btn-submit-word" data-i18n="btn_submit_word">
+                Send
+              </button>
+            </div>
+          </form>
+
+          <!-- Endless Solo Training Action Bar -->
+          <div id="solo-active-bar" class="solo-active-bar" style="display: none;">
+            <button id="btn-solo-cancel-queue" type="button" class="btn-solo-stop" data-i18n="btn_solo_stop">
+              Stop training
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- LOBBY ROSTER DRAWER -->
+    <div id="roster-drawer" class="roster-drawer minimized">
+      <div class="roster-header">
+        <div class="roster-title-row">
+          <span data-i18n="roster_title">Players</span>
+          <span id="roster-drawer-badge" class="roster-summary-pill">0</span>
+        </div>
+        <button id="roster-close-btn" class="btn-close">×</button>
+      </div>
+      <div class="roster-status-banner">
+        <span id="roster-queue-status-text">0 / 0 ready for next round</span>
+      </div>
+      <div id="roster-players-list" class="roster-players-list"></div>
+    </div>
+
+    <!-- CHAT DRAWER -->
+    <div id="chat-drawer" class="chat-drawer minimized">
+      <div class="chat-header">
+        <span data-i18n="chat_title">Chat</span>
+        <button id="chat-close-btn" class="btn-close">×</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" class="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Message..." maxlength="150">
+        <button id="chat-send-btn" class="chat-btn-send" data-i18n="chat_send">Send</button>
+      </div>
+    </div>
+
+    <!-- JOIN PROMPT MODAL (When joining via link without an account) -->
+    <div id="join-prompt-modal" class="modal-overlay">
+      <div class="modal-content join-modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title"><span data-i18n="join_modal_title">Join room</span> <span id="join-prompt-room-code" class="code-pill">----</span></h2>
+        </div>
+
+        <p class="join-prompt-subtitle" data-i18n="join_modal_subtitle">
+          Pick a nickname and character to join.
+        </p>
+
+        <div class="join-prompt-avatar-row">
+          <div class="join-avatar-preview-box" id="join-prompt-avatar-preview"></div>
+          <div class="join-avatar-actions">
+            <button type="button" id="btn-join-randomize-avatar" class="btn-secondary btn-sm" data-i18n="btn_randomize">
+              Randomize
+            </button>
+            <button type="button" id="btn-join-edit-avatar" class="btn-secondary btn-sm" data-i18n="btn_customize">
+              Customize
+            </button>
+          </div>
+        </div>
+
+        <div class="join-prompt-input-group">
+          <label class="form-label" for="join-prompt-username-input" data-i18n="label_nickname">Nickname</label>
+          <input
+            type="text"
+            id="join-prompt-username-input"
+            class="input-text"
+            maxlength="20"
+            data-i18n-placeholder="placeholder_nickname"
+            placeholder="Your name..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <div class="auth-sso-hint">
+            <span data-i18n="join_sso_prompt">Have an account?</span> <a href="/auth/login" class="auth-sso-link" data-i18n="join_sso_link">Sign in with SSO</a>
+          </div>
+        </div>
+
+        <div class="join-prompt-actions">
+          <button type="button" id="btn-join-cancel" class="btn-secondary" style="flex: 1;" data-i18n="btn_cancel">
+            Cancel
+          </button>
+          <button type="button" id="btn-join-confirm" class="btn-primary" style="flex: 2;" data-i18n="btn_join_game">
+            Join game
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVATAR CUSTOMIZER MODAL -->
+    <div id="avatar-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="avatar_modal_title">Customize character</h2>
+          <button id="avatar-modal-close" class="btn-close">×</button>
+        </div>
+
+        <div class="avatar-customizer-preview" id="avatar-customizer-preview"></div>
+
+        <div>
+          <label class="form-label" data-i18n="label_body_shape">Shape</label>
+          <div class="choice-grid" id="shape-choices"></div>
+        </div>
+
+        <div>
+          <label class="form-label" data-i18n="label_color">Color</label>
+          <div class="palette-row" id="color-choices"></div>
+        </div>
+
+        <div>
+          <label class="form-label" data-i18n="label_face">Expression</label>
+          <div class="choice-grid" id="face-choices"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button type="button" id="btn-randomize-avatar" class="btn-secondary" style="flex: 1;" data-i18n="btn_randomize">
+            Randomize
+          </button>
+          <button type="button" id="btn-save-avatar" class="btn-primary" style="flex: 2;" data-i18n="btn_save_char">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOST SETTINGS / MATCH RULES MODAL -->
+    <div id="settings-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="settings-modal-title" class="modal-title" data-i18n="settings_host_title">Room Settings (Host)</h2>
+          <button id="settings-modal-close" class="btn-close">×</button>
+        </div>
+
+        <div id="settings-readonly-hint" class="settings-readonly-hint" style="display: none;" data-i18n="settings_readonly_hint">
+          👀 View only — only the room host can edit these rules
+        </div>
+
+        <form id="settings-form" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Public / Private Lobby Visibility -->
+          <div class="setting-row" id="setting-public-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_public">Public Lobby</span>
+              <span class="setting-desc" data-i18n="setting_public_desc">List this room in the Public Lobbies directory</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-public" checked>
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Lives -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_lives">Starting Lives</span>
+              <span class="setting-desc" data-i18n="setting_lives_desc">Hearts each player starts with</span>
+            </div>
+            <select id="setting-lives" class="input-text" style="width: 80px;">
+              <option value="1">1 ❤️</option>
+              <option value="2" selected>2 ❤️</option>
+              <option value="3">3 ❤️</option>
+              <option value="4">4 ❤️</option>
+              <option value="5">5 ❤️</option>
+            </select>
+          </div>
+
+          <!-- Turn Time -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_turn_time">Turn Timer</span>
+              <span class="setting-desc" data-i18n="setting_turn_time_desc">Initial seconds to guess</span>
+            </div>
+            <select id="setting-turn-time" class="input-text" style="width: 118px;">
+              <option value="5" data-i18n="opt_5s">5s (Hyper)</option>
+              <option value="6" data-i18n="opt_6s">6s (Fast)</option>
+              <option value="8">8s</option>
+              <option value="10">10s</option>
+              <option value="12">12s</option>
+              <option value="15" selected data-i18n="opt_15s">15s (Normal)</option>
+              <option value="20">20s</option>
+              <option value="25">25s</option>
+              <option value="30" data-i18n="opt_30s">30s (Relaxed)</option>
+              <option value="35">35s</option>
+              <option value="40" data-i18n="opt_40s">40s (Max Casual)</option>
+            </select>
+          </div>
+
+          <!-- Time Decay -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_decay">Time Decay Pressure</span>
+              <span class="setting-desc" data-i18n="setting_decay_desc">How fast time speeds up per turn</span>
+            </div>
+            <select id="setting-decay-rate" class="input-text" style="width: 105px;">
+              <option value="0" data-i18n="opt_decay_0">0% (None)</option>
+              <option value="2" data-i18n="opt_decay_2">2% (Mild)</option>
+              <option value="3" selected data-i18n="opt_decay_3">3% (Normal)</option>
+              <option value="5" data-i18n="opt_decay_5">5% (High)</option>
+              <option value="8" data-i18n="opt_decay_8">8% (Insane)</option>
+            </select>
+          </div>
+
+          <!-- Invalid guess penalty -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_penalty">Wrong Guess Penalty</span>
+              <span class="setting-desc" data-i18n="setting_penalty_desc">-1.0s time deduction on invalid words</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-penalty">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Allow repeated words -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_repeats">Allow Repeated Words</span>
+              <span class="setting-desc" data-i18n="setting_repeats_desc">Allow repeating words in the same match</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-repeats">
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Language -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_language">Language</span>
+              <span class="setting-desc" data-i18n="setting_language_desc">Dictionary & syllable rules</span>
+            </div>
+            <select id="setting-language" class="input-text" style="width: 128px;">
+              <option value="en" selected data-i18n="opt_lang_en">English 🇬🇧</option>
+              <option value="de" data-i18n="opt_lang_de">German 🇩🇪</option>
+            </select>
+          </div>
+
+          <!-- Place names -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_places">Allow Place Names</span>
+              <span class="setting-desc" data-i18n="setting_places_desc">Countries, world cities, regions</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-places" checked>
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- People names -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_names">Allow People Names</span>
+              <span class="setting-desc" data-i18n="setting_names_desc">Common first names count as words</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-names" checked>
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Automatic Difficulty (Average Queued Skill) -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_auto_diff">Automatic Difficulty</span>
+              <span class="setting-desc" data-i18n="setting_auto_diff_desc">Set difficulty to average skill of queued players</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-auto-difficulty" checked>
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <!-- Target Difficulty Score (1-10) -->
+          <div class="setting-row" id="setting-difficulty-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_diff">Target Difficulty</span>
+              <span class="setting-desc" id="setting-difficulty-desc" data-i18n="setting_diff_desc">Dynamic syllable difficulty score (1-10)</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" id="setting-difficulty" class="range-slider" min="1" max="10" value="3" step="1">
+              <span id="setting-difficulty-val" class="range-value">3</span>
+            </div>
+          </div>
+
+          <!-- Max String Length -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_max_len">Max String Length</span>
+              <span class="setting-desc" data-i18n="setting_max_len_desc">Length of prompt string (2 to 3 chars)</span>
+            </div>
+            <select id="setting-max-length" class="input-text" style="width: 118px;">
+              <option value="2" data-i18n="opt_len_2">2 chars</option>
+              <option value="3" selected data-i18n="opt_len_3">3 chars (Max)</option>
+            </select>
+          </div>
+
+          <!-- Max String Passes on Fail -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_passes">String Passes on Fail</span>
+              <span class="setting-desc" data-i18n="setting_passes_desc">Times a string passes to next player if bomb explodes</span>
+            </div>
+            <select id="setting-max-passes" class="input-text" style="width: 150px;">
+              <option value="0" data-i18n="opt_pass_0">0 (Never pass)</option>
+              <option value="1" selected data-i18n="opt_pass_1">1 pass</option>
+              <option value="2" data-i18n="opt_pass_2">2 passes</option>
+              <option value="3" data-i18n="opt_pass_3">3 passes</option>
+              <option value="5" data-i18n="opt_pass_5">5 passes</option>
+              <option value="-1" data-i18n="opt_pass_inf">Unlimited</option>
+            </select>
+          </div>
+
+          <!-- Spectator Chat -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_spec_chat">Spectator Chat</span>
+              <span class="setting-desc" data-i18n="setting_spec_chat_desc">Allow waiting players to chat mid-game</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-spectator-chat" checked>
+              <span class="slider-round"></span>
+            </label>
+          </div>
+
+          <button type="submit" id="btn-save-settings" class="btn-primary" style="margin-top: 10px;" data-i18n="btn_save_settings">
+            Save Settings
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- INVITE & SHARE MODAL -->
+    <div id="invite-modal" class="modal-overlay">
+      <div class="modal-content invite-modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="invite_title">Invite friends</h2>
+          <button class="btn-close" onclick="DOM.inviteModal.classList.remove('open')">×</button>
+        </div>
+
+        <p class="invite-modal-desc" data-i18n="invite_desc">
+          Share the code or link below to play together.
+        </p>
+
+        <div class="invite-code-card">
+          <div class="invite-code-label" data-i18n="invite_code_label">ROOM CODE</div>
+          <div class="invite-code-display" id="invite-modal-code">----</div>
+          <span class="invite-code-hint" data-i18n="invite_code_hint">Enter this code on the home screen</span>
+        </div>
+
+        <div class="invite-link-box">
+          <input type="text" id="invite-link-input" class="input-text invite-link-input" readonly>
+          <button type="button" id="btn-copy-invite-link" class="btn-primary btn-copy-link" data-i18n="btn_copy">
+            Copy
+          </button>
+        </div>
+
+        <div class="invite-share-options">
+          <button type="button" id="btn-share-whatsapp" class="btn-share-social whatsapp">
+            <span data-i18n="btn_whatsapp">WhatsApp</span>
+          </button>
+          <button type="button" id="btn-share-native" class="btn-share-social native" style="display: none;">
+            <span data-i18n="btn_share_native">Share...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="victory-overlay" class="victory-overlay">
+      <div class="victory-title" data-i18n="victory_title">WINNER</div>
+      <div id="victory-winner-avatar" style="margin-top: 20px;"></div>
+      <div id="victory-winner-name" class="victory-winner-name">Player Won!</div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/avatar.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
