@@ -565,8 +565,8 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-90deg);
-  width: 132%;
-  height: 132%;
+  width: 146%;
+  height: 146%;
   pointer-events: none;
   z-index: 10;
   overflow: visible;
@@ -575,43 +575,90 @@ body {
 .bomb-ring-bg {
   fill: none;
   stroke: rgba(255, 255, 255, 0.09);
-  stroke-width: 14;
+  stroke-width: 11;
 }
 
 .bomb-ring-progress {
   fill: none;
   stroke: var(--accent-green);
-  stroke-width: 14;
+  stroke-width: 11;
   stroke-linecap: round;
-  stroke-dasharray: 597; /* 2 * PI * 95 */
+  stroke-dasharray: 641; /* 2 * PI * 102 */
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+  transition: stroke 0.3s ease;
   filter: drop-shadow(0 0 8px currentColor);
 }
 
-/* Bomb Fuse String (Curved rope cord anchored directly inside the bomb cap) */
-.bomb-fuse {
+/* Angled Bomb Cap & Burning Braided Fuse SVG (aligned 1:1 with timer ring space) */
+.bomb-fuse-svg {
   position: absolute;
-  top: calc(8% - 30px);
-  left: calc(50% - 2px);
-  width: 24px;
-  height: 28px;
-  border-left: 4.5px solid #d19a66;
-  border-top: 4.5px solid #b87a40;
-  border-top-left-radius: 22px;
-  background: transparent;
-  transform-origin: bottom left;
-  transform: rotate(6deg);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 146%;
+  height: 146%;
   pointer-events: none;
-  z-index: 11;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+  z-index: 14;
+  overflow: visible;
 }
 
-/* The Bomb Sphere */
+.bomb-fuse-svg.urgent {
+  animation: bomb-fuse-shake 0.15s infinite;
+}
+
+@keyframes bomb-fuse-shake {
+  0% { transform: translate(calc(-50% + 1px), calc(-50% + 1px)) rotate(0deg); }
+  25% { transform: translate(calc(-50% - 2px), calc(-50% - 1px)) rotate(-1.5deg); }
+  50% { transform: translate(calc(-50% + 1px), calc(-50% - 2px)) rotate(1.5deg); }
+  75% { transform: translate(calc(-50% - 1px), calc(-50% + 2px)) rotate(0.5deg); }
+  100% { transform: translate(calc(-50% + 2px), calc(-50% + 1px)) rotate(-0.5deg); }
+}
+
+.bomb-fuse-spark .spark-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-pulse 0.22s ease-in-out infinite alternate;
+}
+
+.bomb-fuse-spark .spark-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-halo-pulse 0.3s ease-in-out infinite alternate;
+}
+
+.bomb-fuse-spark .spark-ember-1 {
+  animation: ember-pop 0.42s ease-out infinite;
+}
+
+.bomb-fuse-spark .spark-ember-2 {
+  animation: ember-pop 0.36s ease-out 0.14s infinite;
+}
+
+.bomb-fuse-spark .spark-ember-3 {
+  animation: ember-pop 0.48s ease-out 0.24s infinite;
+}
+
+@keyframes spark-pulse {
+  0% { transform: scale(0.84) rotate(0deg); opacity: 0.92; }
+  100% { transform: scale(1.18) rotate(22deg); opacity: 1; }
+}
+
+@keyframes spark-halo-pulse {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  100% { transform: scale(1.18); opacity: 1; }
+}
+
+@keyframes ember-pop {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  70% { transform: scale(1.2); opacity: 0.7; }
+  100% { transform: scale(0.3); opacity: 0; }
+}
+
+/* The Bomb Sphere (sized with generous buffer inside the timer ring) */
 .bomb-sphere {
   position: relative;
-  width: 84%;
-  height: 84%;
+  width: 76%;
+  height: 76%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #3a3d4a 0%, #1c1d24 50%, #0d0e12 100%);
   box-shadow: inset -5px -5px 15px rgba(0,0,0,0.8),
@@ -639,20 +686,6 @@ body {
   50% { transform: translate(1px, -2px) rotate(1.5deg); }
   75% { transform: translate(-1px, 2px) rotate(0.5deg); }
   100% { transform: translate(2px, 1px) rotate(-0.5deg); }
-}
-
-/* Bomb Cap (seated directly on top of the 84% bomb sphere) */
-.bomb-cap {
-  position: absolute;
-  top: calc(8% - 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 34px;
-  height: 14px;
-  background: linear-gradient(to right, #4a4e5d, #252830);
-  border-radius: 4px;
-  border-top: 2px solid #6b7082;
-  z-index: 13;
 }
 
 /* Syllable Prompt Text */
@@ -763,7 +796,7 @@ body {
 
 .bomb-arrow-pointer {
   position: absolute;
-  top: clamp(-144px, -28vw, -120px);
+  top: clamp(-152px, -30vw, -124px);
   left: calc(-1 * clamp(64px, 14vw, 82px) / 2);
   width: clamp(64px, 14vw, 82px);
   height: clamp(80px, 17.5vw, 102px);

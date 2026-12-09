@@ -87,6 +87,10 @@ const DOM = {
   // Arena elements
   arenaCircle: document.getElementById('arena-circle'),
   bombSphere: document.getElementById('bomb-sphere'),
+  bombFuseSvg: document.getElementById('bomb-fuse-svg'),
+  bombFusePath: document.getElementById('bomb-fuse-path'),
+  bombFuseMaskPath: document.getElementById('bomb-fuse-mask-path'),
+  bombFuseSpark: document.getElementById('bomb-fuse-spark'),
   bombRingProgress: document.getElementById('bomb-ring-progress'),
   bombPrompt: document.getElementById('bomb-prompt'),
   bombHeatBadge: document.getElementById('bomb-heat-badge'),
@@ -412,10 +416,7 @@ function showHomeView(skipHistory = false) {
   DOM.chatDrawer.classList.add('minimized');
   DOM.rosterDrawer.classList.add('minimized');
   clearSuggestionRotation();
-  if (state.localTimerInterval) {
-    clearInterval(state.localTimerInterval);
-    state.localTimerInterval = null;
-  }
+  stopLocalCountdown();
   if (DOM.bombArrowWrapper) DOM.bombArrowWrapper.style.display = 'none';
   if (DOM.playersContainer) DOM.playersContainer.innerHTML = '';
   if (DOM.countdownBanner) DOM.countdownBanner.style.display = 'none';
@@ -432,7 +433,9 @@ function showHomeView(skipHistory = false) {
   if (DOM.bombPrompt) DOM.bombPrompt.textContent = '💣';
   if (DOM.bombHeatBadge) DOM.bombHeatBadge.style.display = 'none';
   if (DOM.bombSphere) DOM.bombSphere.classList.remove('urgent');
+  if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.remove('urgent');
   if (DOM.bombRingProgress) DOM.bombRingProgress.style.strokeDashoffset = '0';
+  updateBombFuse(1, false);
   clearAllFloatingWords();
   state.roomCode = null;
   state.roomState = null;
@@ -1335,7 +1338,10 @@ socket.on('word_rejected', ({ word, reason, penalty }) => {
 socket.on('player_exploded', ({ name, remainingLives, isEliminated }) => {
   sounds.explosion();
   clearAllFloatingWords();
+  stopLocalCountdown();
   DOM.bombSphere.classList.remove('urgent');
+  if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.remove('urgent');
+  updateBombFuse(0, false);
 
   // Screen shake
   document.body.style.transform = 'translate(0, 4px)';
@@ -1352,9 +1358,11 @@ socket.on('player_exploded', ({ name, remainingLives, isEliminated }) => {
 socket.on('solo_training_over', ({ name, wordsGuessed, message }) => {
   sounds.explosion();
   clearAllFloatingWords();
-  if (state.localTimerInterval) clearInterval(state.localTimerInterval);
+  stopLocalCountdown();
   if (DOM.bombRingProgress) DOM.bombRingProgress.style.strokeDashoffset = '0';
   DOM.bombSphere.classList.remove('urgent');
+  if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.remove('urgent');
+  updateBombFuse(1, false);
   DOM.bombArrowWrapper.style.display = 'none';
 
   showToast(t('solo_finished_toast', { count: wordsGuessed }), 'info');
@@ -1366,9 +1374,11 @@ socket.on('game_won', ({ winnerId, winnerName, avatar, score, lastWordSuggestion
   sounds.victory();
   fireConfetti();
   clearAllFloatingWords();
-  if (state.localTimerInterval) clearInterval(state.localTimerInterval);
+  stopLocalCountdown();
   if (DOM.bombRingProgress) DOM.bombRingProgress.style.strokeDashoffset = '0';
   DOM.bombSphere.classList.remove('urgent');
+  if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.remove('urgent');
+  updateBombFuse(1, false);
   DOM.bombArrowWrapper.style.display = 'none';
 
   DOM.victoryWinnerAvatar.innerHTML = renderAvatarSvg(avatar, 110, true);
@@ -1390,48 +1400,87 @@ socket.on('game_won', ({ winnerId, winnerName, avatar, score, lastWordSuggestion
   }, 5500);
 });
 
-// Local 100ms interpolated timer for smooth bomb ring & urgent tick sounds
+function stopLocalCountdown() {
+  if (state.localTimerInterval) {
+    clearInterval(state.localTimerInterval);
+    state.localTimerInterval = null;
+  }
+  if (state.localTimerRaf) {
+    cancelAnimationFrame(state.localTimerRaf);
+    state.localTimerRaf = null;
+  }
+}
+
+// Smooth 60fps local timer for bomb ring, burning wick, spark tip & urgent tick sounds
 function startLocalCountdown(totalSec, initialRemaining = totalSec) {
-  if (state.localTimerInterval) clearInterval(state.localTimerInterval);
-  let remaining = initialRemaining;
-  let lastTickSec = Math.ceil(remaining);
-  state.activeTurnTotal = totalSec;
-  state.activeTurnRemaining = remaining;
-  updateBombTimerRing(remaining, totalSec);
+  stopLocalCountdown();
+  const safeTotal = Math.max(0.1, Number(totalSec) || 15);
+  const startRemaining = Math.max(0, Math.min(safeTotal, Number(initialRemaining)));
+  const startPerf = performance.now();
+  let lastTickSec = Math.ceil(startRemaining);
 
-  state.localTimerInterval = setInterval(() => {
-    remaining -= 0.1;
-    state.activeTurnRemaining = Math.max(0, remaining);
+  state.activeTurnTotal = safeTotal;
+  state.activeTurnRemaining = startRemaining;
+  updateBombTimerRing(startRemaining, safeTotal);
 
-    updateBombTimerRing(state.activeTurnRemaining, totalSec);
+  const frame = (now) => {
+    const elapsedSec = (now - startPerf) / 1000;
+    const remaining = Math.max(0, startRemaining - elapsedSec);
+    state.activeTurnRemaining = remaining;
 
-    // Urgent tick sound
+    updateBombTimerRing(remaining, safeTotal);
+
+    // Urgent tick sound once per integer second
     const currentSec = Math.ceil(remaining);
     if (currentSec !== lastTickSec && currentSec > 0) {
       lastTickSec = currentSec;
-      const urgency = 1 - (remaining / totalSec);
+      const urgency = 1 - (remaining / safeTotal);
       sounds.tick(urgency);
     }
 
-    // Urgency shake on bomb when under 25% time
-    if (remaining / totalSec < 0.25) {
-      DOM.bombSphere.classList.add('urgent');
-    } else {
-      DOM.bombSphere.classList.remove('urgent');
-    }
+    // Urgency shake on bomb & fuse when under 25% time
+    const isUrgent = (remaining / safeTotal) < 0.25 && remaining > 0;
+    DOM.bombSphere.classList.toggle('urgent', isUrgent);
+    if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.toggle('urgent', isUrgent);
 
-    if (remaining <= 0) {
-      clearInterval(state.localTimerInterval);
+    if (remaining > 0 && state.roomState?.status === 'in_game') {
+      state.localTimerRaf = requestAnimationFrame(frame);
+    } else {
+      state.localTimerRaf = null;
     }
-  }, 100);
+  };
+
+  state.localTimerRaf = requestAnimationFrame(frame);
 }
 
-// Update SVG timer ring chart around the central BOMB
+// Update braided fuse burn length and live spark position along the fuse curve
+function updateBombFuse(fraction, isLit = false) {
+  const clamped = Math.max(0, Math.min(1, Number(fraction) || 0));
+
+  if (DOM.bombFuseMaskPath) {
+    // Path goes from cap base (0) to outer tip (100); offset burns from tip down toward cap
+    const offset = 100 * (1 - clamped);
+    DOM.bombFuseMaskPath.style.strokeDashoffset = offset.toFixed(2);
+  }
+
+  if (DOM.bombFuseSpark && DOM.bombFusePath) {
+    if (!isLit || clamped <= 0.01) {
+      DOM.bombFuseSpark.style.display = 'none';
+    } else {
+      const totalLen = DOM.bombFusePath.getTotalLength();
+      const pt = DOM.bombFusePath.getPointAtLength(totalLen * clamped);
+      DOM.bombFuseSpark.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      DOM.bombFuseSpark.style.display = '';
+    }
+  }
+}
+
+// Update SVG timer ring chart & burning wick around the central BOMB
 function updateBombTimerRing(remaining, total) {
   if (!state.roomState || state.roomState.status !== 'in_game' || !DOM.bombRingProgress) return;
 
   const fraction = Math.max(0, Math.min(1, remaining / total));
-  const circumference = 597; // 2 * Math.PI * 95
+  const circumference = 641; // 2 * Math.PI * 102
   const offset = circumference * (1 - fraction);
 
   DOM.bombRingProgress.style.strokeDashoffset = offset;
@@ -1442,6 +1491,8 @@ function updateBombTimerRing(remaining, total) {
   } else {
     DOM.bombRingProgress.style.stroke = 'var(--accent-red)';
   }
+
+  updateBombFuse(fraction, true);
 }
 
 const ALPHABET_LIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -1457,8 +1508,12 @@ function renderArena(roomState) {
     DOM.bombPrompt.className = 'bomb-prompt';
     DOM.bombPrompt.textContent = roomState.currentPrompt.toUpperCase();
   } else if (roomState.lastWordSuggestion) {
+    stopLocalCountdown();
+    updateBombFuse(1, false);
     startSuggestionRotation(roomState.lastWordSuggestion);
   } else {
+    stopLocalCountdown();
+    updateBombFuse(1, false);
     clearSuggestionRotation();
     DOM.bombPrompt.className = 'bomb-prompt';
     DOM.bombPrompt.textContent = '💣';

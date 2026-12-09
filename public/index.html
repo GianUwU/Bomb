@@ -184,10 +184,10 @@
         <div class="arena-circle" id="arena-circle">
           <!-- Central Bomb with Timer Ring Chart and Direction Arrow -->
           <div class="bomb-container" id="bomb-container">
-            <!-- SVG Ring Chart around the bomb (spacious viewBox so glow never clips) -->
+            <!-- SVG Ring Chart around the bomb (generous buffer around sphere) -->
             <svg class="bomb-timer-ring-svg" viewBox="0 0 260 260">
-              <circle class="bomb-ring-bg" cx="130" cy="130" r="95"></circle>
-              <circle class="bomb-ring-progress" id="bomb-ring-progress" cx="130" cy="130" r="95"></circle>
+              <circle class="bomb-ring-bg" cx="130" cy="130" r="102"></circle>
+              <circle class="bomb-ring-progress" id="bomb-ring-progress" cx="130" cy="130" r="102"></circle>
             </svg>
 
             <!-- Direction Pointer Arrow pointing directly at active player in circle -->
@@ -205,9 +205,83 @@
               </div>
             </div>
 
-            <!-- Bomb Cap & Fuse String (curved rope cord, static without lit flame animation) -->
-            <div class="bomb-fuse"></div>
-            <div class="bomb-cap"></div>
+            <!-- Angled Bomb Cap & Live Burning Braided Fuse -->
+            <svg class="bomb-fuse-svg" id="bomb-fuse-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <defs>
+                <linearGradient id="bomb-cap-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#606678" />
+                  <stop offset="38%" stop-color="#3c404e" />
+                  <stop offset="80%" stop-color="#22252f" />
+                  <stop offset="100%" stop-color="#303442" />
+                </linearGradient>
+                <radialGradient id="fuse-spark-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff8d6" stop-opacity="1" />
+                  <stop offset="35%" stop-color="#ffb32c" stop-opacity="0.95" />
+                  <stop offset="70%" stop-color="#ff5e1a" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#ff4757" stop-opacity="0" />
+                </radialGradient>
+                <mask id="bomb-fuse-burn-mask">
+                  <path
+                    id="bomb-fuse-mask-path"
+                    d="M 183,71 C 196,57 212,54 225,59 C 232,62 238,59 242,54"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="16"
+                    stroke-linecap="round"
+                    pathLength="100"
+                    stroke-dasharray="100 200"
+                    stroke-dashoffset="0"
+                  />
+                </mask>
+              </defs>
+
+              <!-- Braided rope wick (clipped dynamically by burn mask as timer runs down) -->
+              <g mask="url(#bomb-fuse-burn-mask)">
+                <path
+                  id="bomb-fuse-path"
+                  d="M 183,71 C 196,57 212,54 225,59 C 232,62 238,59 242,54"
+                  fill="none"
+                  stroke="#181a24"
+                  stroke-width="11.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M 183,71 C 196,57 212,54 225,59 C 232,62 238,59 242,54"
+                  fill="none"
+                  stroke="#b87b44"
+                  stroke-width="7.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M 183,71 C 196,57 212,54 225,59 C 232,62 238,59 242,54"
+                  fill="none"
+                  stroke="#e7b67c"
+                  stroke-width="5.2"
+                  stroke-linecap="round"
+                  stroke-dasharray="3.5 5.5"
+                />
+              </g>
+
+              <!-- Tilted metallic bomb cap seated cleanly onto the sphere at top-right -->
+              <g transform="translate(173.5, 81.5) rotate(42)">
+                <rect x="-15" y="-16" width="30" height="19" rx="4.5" fill="url(#bomb-cap-grad)" stroke="#151720" stroke-width="2.6" />
+                <line x1="-11" y1="-12" x2="11" y2="-12" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" />
+                <ellipse cx="0" cy="-15.5" rx="7" ry="2.2" fill="#171922" />
+              </g>
+
+              <!-- Live glowing spark that rides the burning fuse tip -->
+              <g id="bomb-fuse-spark" class="bomb-fuse-spark" transform="translate(242, 54)" style="display: none;">
+                <circle class="spark-halo" cx="0" cy="0" r="18" fill="url(#fuse-spark-glow)" />
+                <g class="spark-star">
+                  <polygon points="0,-10 2.4,-2.4 10,0 2.4,2.4 0,10 -2.4,2.4 -10,0 -2.4,-2.4" fill="#ffd95a" />
+                  <circle cx="0" cy="0" r="4.2" fill="#fffbe8" />
+                </g>
+                <circle class="spark-ember spark-ember-1" cx="-7" cy="-6" r="1.8" fill="#ffb129" />
+                <circle class="spark-ember spark-ember-2" cx="8" cy="-5" r="1.5" fill="#ff7f32" />
+                <circle class="spark-ember spark-ember-3" cx="5" cy="7" r="1.4" fill="#ffe066" />
+              </g>
+            </svg>
+
             <div class="bomb-sphere" id="bomb-sphere">
               <div class="bomb-prompt" id="bomb-prompt">💣</div>
             </div>
