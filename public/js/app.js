@@ -494,10 +494,11 @@ function renderUserHomeAvatar() {
 }
 
 function initAvatarModalOptions() {
-  // Shape choices
+  // Shape choices with live visual mini-previews
   DOM.shapeChoicesContainer.innerHTML = AVATAR_SHAPES.map(s => `
-    <button type="button" class="choice-btn ${tempAvatar.shape === s ? 'selected' : ''}" data-shape="${s}">
-      ${s.toUpperCase()}
+    <button type="button" class="choice-btn choice-btn-visual ${tempAvatar.shape === s ? 'selected' : ''}" data-shape="${s}" title="${s}">
+      <span class="choice-thumb">${renderAvatarSvg({ shape: s, color: tempAvatar.color, face: tempAvatar.face }, 36)}</span>
+      <span class="choice-label">${s}</span>
     </button>
   `).join('');
 
@@ -506,10 +507,11 @@ function initAvatarModalOptions() {
     <div class="color-dot ${tempAvatar.color === c ? 'selected' : ''}" data-color="${c}" style="background-color: ${c}"></div>
   `).join('');
 
-  // Faces
+  // Faces with live visual mini-previews
   DOM.faceChoicesContainer.innerHTML = AVATAR_FACES.map(f => `
-    <button type="button" class="choice-btn ${tempAvatar.face === f ? 'selected' : ''}" data-face="${f}">
-      ${f.toUpperCase()}
+    <button type="button" class="choice-btn choice-btn-visual ${tempAvatar.face === f ? 'selected' : ''}" data-face="${f}" title="${f}">
+      <span class="choice-thumb">${renderAvatarSvg({ shape: tempAvatar.shape, color: tempAvatar.color, face: f }, 36)}</span>
+      <span class="choice-label">${f}</span>
     </button>
   `).join('');
 

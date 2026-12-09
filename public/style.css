@@ -1651,9 +1651,9 @@ body {
 
 .choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .choice-btn {
@@ -1666,13 +1666,53 @@ body {
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.choice-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--bg-card-hover);
 }
 
 .choice-btn.selected {
   background: var(--accent-orange);
   color: #111;
   border-color: var(--accent-orange);
+}
+
+.choice-btn-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 4px 6px;
+}
+
+.choice-btn-visual .choice-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.choice-btn-visual .choice-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.choice-btn-visual.selected {
+  background: rgba(255, 165, 2, 0.16);
+  border-color: var(--accent-orange);
+  color: #fff;
+}
+
+.choice-btn-visual.selected .choice-label {
+  color: var(--accent-orange);
+  font-weight: 700;
 }
 
 /* Settings Form Controls */
