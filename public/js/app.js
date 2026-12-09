@@ -91,6 +91,7 @@ const DOM = {
   bombFusePath: document.getElementById('bomb-fuse-path'),
   bombFuseMaskPath: document.getElementById('bomb-fuse-mask-path'),
   bombFuseSpark: document.getElementById('bomb-fuse-spark'),
+  bombExplosionLayer: document.getElementById('bomb-explosion-layer'),
   bombRingProgress: document.getElementById('bomb-ring-progress'),
   bombPrompt: document.getElementById('bomb-prompt'),
   bombHeatBadge: document.getElementById('bomb-heat-badge'),
@@ -1335,6 +1336,104 @@ socket.on('word_rejected', ({ word, reason, penalty }) => {
   }, 400);
 });
 
+// Spawn layered bomb explosion animation (flash, shockwave, fireball, radial sparks, billowing smoke & camera shake)
+function triggerBombExplosion() {
+  const layer = DOM.bombExplosionLayer;
+  if (layer) {
+    layer.innerHTML = '';
+
+    const frag = document.createDocumentFragment();
+
+    // 1. Expanding shockwave ring
+    const shockwave = document.createElement('div');
+    shockwave.className = 'exp-shockwave';
+    frag.appendChild(shockwave);
+
+    // 2. Fiery core fireball
+    const fireball = document.createElement('div');
+    fireball.className = 'exp-fireball';
+    frag.appendChild(fireball);
+
+    // 3. Blinding white-hot center flash
+    const flash = document.createElement('div');
+    flash.className = 'exp-flash';
+    frag.appendChild(flash);
+
+    // 4. Radial flying sparks & glowing embers (22 streaks)
+    const sparkColors = ['#fff2a6', '#ffd32a', '#ffa502', '#ff6b2b', '#ff4757'];
+    const sparkCount = 22;
+    for (let i = 0; i < sparkCount; i++) {
+      const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.28;
+      const dist = 95 + Math.random() * 115;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const deg = (angle * 180) / Math.PI;
+      const spark = document.createElement('div');
+      spark.className = 'exp-spark';
+      spark.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      spark.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+      spark.style.setProperty('--rot', `${deg.toFixed(1)}deg`);
+      spark.style.setProperty('--len', `${(14 + Math.random() * 18).toFixed(0)}px`);
+      spark.style.setProperty('--thick', `${(2.6 + Math.random() * 2.4).toFixed(1)}px`);
+      spark.style.setProperty('--col', sparkColors[i % sparkColors.length]);
+      spark.style.setProperty('--dur', `${(0.38 + Math.random() * 0.34).toFixed(2)}s`);
+      spark.style.setProperty('--delay', `${(Math.random() * 0.05).toFixed(2)}s`);
+      frag.appendChild(spark);
+    }
+
+    // 5. Billowing charcoal smoke puffs drifting outward & slightly upward
+    const smokeCount = 7;
+    for (let i = 0; i < smokeCount; i++) {
+      const angle = (Math.PI * 2 * i) / smokeCount + (Math.random() - 0.5) * 0.45;
+      const dist = 42 + Math.random() * 58;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 18;
+      const puff = document.createElement('div');
+      puff.className = 'exp-smoke';
+      puff.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      puff.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+      puff.style.setProperty('--size', `${(56 + Math.random() * 44).toFixed(0)}px`);
+      puff.style.setProperty('--scale', `${(1.5 + Math.random() * 0.85).toFixed(2)}`);
+      puff.style.setProperty('--dur', `${(0.78 + Math.random() * 0.32).toFixed(2)}s`);
+      puff.style.setProperty('--delay', `${(0.06 + Math.random() * 0.1).toFixed(2)}s`);
+      frag.appendChild(puff);
+    }
+
+    layer.appendChild(frag);
+    setTimeout(() => {
+      if (layer) layer.innerHTML = '';
+    }, 1150);
+  }
+
+  // Bomb & fuse recoil animation
+  if (DOM.bombSphere) {
+    DOM.bombSphere.classList.remove('exploding');
+    void DOM.bombSphere.offsetWidth;
+    DOM.bombSphere.classList.add('exploding');
+    setTimeout(() => DOM.bombSphere?.classList.remove('exploding'), 900);
+  }
+  if (DOM.bombFuseSvg) {
+    DOM.bombFuseSvg.classList.remove('exploding');
+    void DOM.bombFuseSvg.offsetWidth;
+    DOM.bombFuseSvg.classList.add('exploding');
+    setTimeout(() => DOM.bombFuseSvg?.classList.remove('exploding'), 900);
+  }
+
+  // Arena impact camera shake
+  if (DOM.arenaCircle) {
+    DOM.arenaCircle.classList.remove('explosion-shake');
+    void DOM.arenaCircle.offsetWidth;
+    DOM.arenaCircle.classList.add('explosion-shake');
+    setTimeout(() => DOM.arenaCircle?.classList.remove('explosion-shake'), 520);
+  }
+
+  // Brief warm blast flash across screen
+  const screenFlash = document.createElement('div');
+  screenFlash.className = 'explosion-screen-flash';
+  document.body.appendChild(screenFlash);
+  setTimeout(() => screenFlash.remove(), 450);
+}
+
 socket.on('player_exploded', ({ name, remainingLives, isEliminated }) => {
   sounds.explosion();
   clearAllFloatingWords();
@@ -1342,12 +1441,7 @@ socket.on('player_exploded', ({ name, remainingLives, isEliminated }) => {
   DOM.bombSphere.classList.remove('urgent');
   if (DOM.bombFuseSvg) DOM.bombFuseSvg.classList.remove('urgent');
   updateBombFuse(0, false);
-
-  // Screen shake
-  document.body.style.transform = 'translate(0, 4px)';
-  setTimeout(() => { document.body.style.transform = 'translate(-4px, -2px)'; }, 50);
-  setTimeout(() => { document.body.style.transform = 'translate(3px, 2px)'; }, 100);
-  setTimeout(() => { document.body.style.transform = ''; }, 160);
+  triggerBombExplosion();
 
   const msg = isEliminated
     ? t('toast_kaboom_eliminated', { name })
